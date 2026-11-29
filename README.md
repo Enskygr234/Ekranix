@@ -4,7 +4,9 @@ Android telefon ve Android TV için sade, hızlı bir IPTV oynatıcı.
 
 ## Özellikler
 
-- M3U / M3U8 listesini adresten ya da dosyadan yükleme
+- **M3U / M3U8 / M3U Plus** listesini adresten ya da dosyadan yükleme
+- **Xtream Codes** girişi: sunucu, kullanıcı adı, şifre (TS ya da HLS biçimi)
+- `get.php?username=…&password=…` adresleri otomatik olarak Xtream API'ye çevrilir
 - Gruplara göre filtreleme (`group-title`), kanal arama
 - Kanal logoları (`tvg-logo`)
 - Favoriler: kanala uzun bas
@@ -46,7 +48,8 @@ Gereksinimler: JDK 17, Android SDK 35, Gradle 8.9+.
 ## Yol haritası
 
 - [ ] EPG (XMLTV) ile yayın akışı
-- [ ] Xtream Codes girişi (sunucu / kullanıcı / şifre)
+- [x] Xtream Codes girişi (sunucu / kullanıcı / şifre)
+- [ ] Xtream filmler (VOD) ve diziler
 - [ ] Birden fazla liste
 - [ ] Telefonda kaydırarak kanal değiştirme
 - [ ] Son izlenen kanalı hatırlama

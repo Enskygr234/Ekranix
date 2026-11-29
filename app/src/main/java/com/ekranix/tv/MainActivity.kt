@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ekranix.tv.databinding.ActivityMainBinding
+import com.ekranix.tv.databinding.DialogXtreamBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
@@ -134,35 +135,81 @@ class MainActivity : AppCompatActivity() {
         applyFilter()
     }
 
+    /** Önce kaynak türü seçilir: M3U / M3U Plus, Xtream Codes ya da dosya. */
     private fun showSourceDialog() {
+        val options = arrayOf(
+            getString(R.string.src_m3u),
+            getString(R.string.src_xtream),
+            getString(R.string.src_file),
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_title)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showM3uDialog()
+                    1 -> showXtreamDialog()
+                    2 -> try {
+                        pickFile.launch(arrayOf("*/*"))
+                    } catch (e: ActivityNotFoundException) {
+                        toast(getString(R.string.error_no_picker))
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showM3uDialog() {
         val input = EditText(this).apply {
             hint = getString(R.string.hint_url)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             setSingleLine()
-            setText(repo.source?.takeIf { it != PlaylistRepository.LOCAL }.orEmpty())
+            setText(repo.m3uUrl.orEmpty())
         }
         val pad = (20 * resources.displayMetrics.density).toInt()
         val box = FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_title)
+            .setTitle(R.string.src_m3u)
             .setMessage(R.string.dialog_message)
             .setView(box)
             .setPositiveButton(R.string.save) { _, _ ->
                 val url = input.text.toString().trim()
-                if (url.startsWith("http://") || url.startsWith("https://")) {
+                if (url.startsWith("http://", true) || url.startsWith("https://", true)) {
                     repo.setUrl(url)
+                    if (repo.type == PlaylistRepository.TYPE_XTREAM) toast(getString(R.string.xt_detected))
                     load(forceRefresh = true)
                 } else {
                     toast(getString(R.string.error_url))
                 }
             }
-            .setNeutralButton(R.string.from_file) { _, _ ->
-                try {
-                    pickFile.launch(arrayOf("*/*"))
-                } catch (e: ActivityNotFoundException) {
-                    toast(getString(R.string.error_no_picker))
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showXtreamDialog() {
+        val d = DialogXtreamBinding.inflate(layoutInflater)
+        repo.xtream?.let { x ->
+            d.server.setText(x.server)
+            d.username.setText(x.user)
+            d.password.setText(x.pass)
+            d.format.check(if (x.hls) R.id.formatHls else R.id.formatTs)
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.src_xtream)
+            .setView(d.root)
+            .setPositiveButton(R.string.login) { _, _ ->
+                val server = d.server.text?.toString().orEmpty().trim()
+                val user = d.username.text?.toString().orEmpty().trim()
+                val pass = d.password.text?.toString().orEmpty().trim()
+                if (server.isEmpty() || user.isEmpty() || pass.isEmpty()) {
+                    toast(getString(R.string.xt_missing))
+                    return@setPositiveButton
                 }
+                val hls = d.format.checkedRadioButtonId == R.id.formatHls
+                repo.setXtream(PlaylistRepository.Xtream(server, user, pass, hls))
+                load(forceRefresh = true)
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

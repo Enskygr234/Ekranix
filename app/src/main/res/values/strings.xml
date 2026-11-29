@@ -16,7 +16,20 @@
     <string name="fav_added">%1$s favorilere eklendi</string>
     <string name="fav_removed">%1$s favorilerden çıkarıldı</string>
     <string name="dialog_title">Kanal listesi</string>
-    <string name="dialog_message">M3U / M3U8 liste adresini yapıştır. Kanala uzun basarak favorilere ekleyebilirsin.</string>
+    <string name="dialog_message">M3U, M3U8 ya da M3U Plus adresini yapıştır. get.php?username=…&amp;password=… biçimindeki adresler otomatik olarak Xtream girişine çevrilir.</string>
+    <string name="src_m3u">M3U / M3U Plus adresi</string>
+    <string name="src_xtream">Xtream Codes girişi</string>
+    <string name="src_file">Cihazdan M3U dosyası</string>
+    <string name="xt_server">Sunucu adresi</string>
+    <string name="xt_server_help">Örnek: http://sunucu.com:8080</string>
+    <string name="xt_user">Kullanıcı adı</string>
+    <string name="xt_pass">Şifre</string>
+    <string name="xt_format">Yayın biçimi</string>
+    <string name="xt_format_ts">TS (önerilen)</string>
+    <string name="xt_format_hls">HLS (m3u8)</string>
+    <string name="xt_missing">Sunucu, kullanıcı adı ve şifre gerekli</string>
+    <string name="xt_detected">Xtream adresi algılandı, API ile giriş yapılıyor</string>
+    <string name="login">Giriş yap</string>
     <string name="hint_url">https://ornek.com/liste.m3u</string>
     <string name="save">Kaydet</string>
     <string name="from_file">Dosyadan</string>
