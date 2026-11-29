@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ekranix</string>
+    <string name="hint_search">Kanal ara</string>
+    <string name="refresh">Listeyi yenile</string>
+    <string name="group_all">Tümü</string>
+    <string name="group_favorites">★ Favoriler</string>
+    <string name="add_source">Liste ekle</string>
+    <string name="empty_no_source">Henüz bir kanal listen yok.\nM3U adresini gir ya da dosyadan seç.</string>
+    <string name="empty_no_match">Bu filtreye uyan kanal yok.</string>
+    <string name="loaded">%1$d kanal yüklendi</string>
+    <string name="error_load">Liste yüklenemedi: %1$s</string>
+    <string name="error_url">Adres http:// ya da https:// ile başlamalı</string>
+    <string name="error_no_picker">Bu cihazda dosya seçici yok, adres girmeyi dene</string>
+    <string name="error_play">%1$s açılamadı\n(%2$s)\n\nYukarı/aşağı ile başka kanala geç.</string>
+    <string name="fav_added">%1$s favorilere eklendi</string>
+    <string name="fav_removed">%1$s favorilerden çıkarıldı</string>
+    <string name="dialog_title">Kanal listesi</string>
+    <string name="dialog_message">M3U / M3U8 liste adresini yapıştır. Kanala uzun basarak favorilere ekleyebilirsin.</string>
+    <string name="hint_url">https://ornek.com/liste.m3u</string>
+    <string name="save">Kaydet</string>
+    <string name="from_file">Dosyadan</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="channel_position">%1$d / %2$d</string>
+</resources>
