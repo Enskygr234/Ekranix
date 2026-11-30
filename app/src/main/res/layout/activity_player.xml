@@ -43,6 +43,29 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/castInfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:drawablePadding="12dp"
+        android:gravity="center"
+        android:maxWidth="520dp"
+        android:padding="20dp"
+        android:textColor="@color/muted"
+        android:textSize="18sp"
+        android:visibility="gone"
+        app:drawableTopCompat="@drawable/ic_tv"
+        app:drawableTint="@color/muted" />
+
+    <androidx.mediarouter.app.MediaRouteButton
+        android:id="@+id/castButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="24dp"
+        android:background="@drawable/bg_icon_button" />
+
+    <TextView
         android:id="@+id/error"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

@@ -13,12 +13,15 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.cast.CastPlayer
+import androidx.media3.cast.SessionAvailabilityListener
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.ekranix.tv.databinding.ActivityPlayerBinding
+import com.google.android.gms.cast.framework.CastContext
 
 @OptIn(UnstableApi::class)
 class PlayerActivity : AppCompatActivity() {
@@ -26,6 +29,35 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var b: ActivityPlayerBinding
     private var player: ExoPlayer? = null
     private var triedHls = false
+
+    // Chromecast: oturum açıkken yayın TV'de oynar, telefondaki oynatıcı durur
+    private var castContext: CastContext? = null
+    private var castPlayer: CastPlayer? = null
+    private val casting get() = castPlayer?.isCastSessionAvailable == true
+
+    private val sessionListener = object : SessionAvailabilityListener {
+        override fun onCastSessionAvailable() {
+            ChannelStore.current?.let(::castChannel)
+        }
+
+        override fun onCastSessionUnavailable() {
+            b.castInfo.isVisible = false
+            b.playerView.player = player
+            playCurrent()
+        }
+    }
+
+    private val castListener = object : Player.Listener {
+        override fun onPlayerError(error: PlaybackException) {
+            val ch = ChannelStore.current ?: return
+            b.error.text = getString(R.string.cast_error, ch.name)
+            b.error.isVisible = true
+        }
+
+        override fun onPlaybackStateChanged(state: Int) {
+            if (state == Player.STATE_READY) b.error.isVisible = false
+        }
+    }
 
     private val hideOverlay = Runnable { b.overlay.animate().alpha(0f).setDuration(400).start() }
 
@@ -57,6 +89,8 @@ class PlayerActivity : AppCompatActivity() {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+        castContext = Cast.context(this)
+        Cast.setUpButton(this, b.castButton)
     }
 
     override fun onStart() {
@@ -65,6 +99,12 @@ class PlayerActivity : AppCompatActivity() {
             it.addListener(listener)
             it.playWhenReady = true
             b.playerView.player = it
+        }
+        castPlayer = castContext?.let { ctx ->
+            CastPlayer(ctx).also {
+                it.addListener(castListener)
+                it.setSessionAvailabilityListener(sessionListener)
+            }
         }
         playCurrent()
     }
@@ -75,12 +115,33 @@ class PlayerActivity : AppCompatActivity() {
         b.playerView.player = null
         player?.release()
         player = null
+        // Cast oyuncusunu bırakmak TV'deki yayını durdurmaz; uygulama kapansa da TV oynamaya devam eder
+        castPlayer?.let {
+            it.setSessionAvailabilityListener(null)
+            it.removeListener(castListener)
+            it.release()
+        }
+        castPlayer = null
     }
 
     private fun playCurrent() {
         val ch = ChannelStore.current ?: run { finish(); return }
         triedHls = false
-        prepare(ch, forceHls = false)
+        if (casting) castChannel(ch) else prepare(ch, forceHls = false)
+    }
+
+    private fun castChannel(ch: Channel) {
+        val cp = castPlayer ?: return
+        player?.stop()
+        b.playerView.player = cp
+        b.error.isVisible = false
+        val device = castContext?.sessionManager?.currentCastSession?.castDevice?.friendlyName
+        b.castInfo.text = getString(R.string.casting_to, device ?: getString(R.string.cast_tv))
+        b.castInfo.isVisible = true
+        cp.setMediaItem(Cast.mediaItem(ch))
+        cp.prepare()
+        cp.playWhenReady = true
+        showOverlay(ch)
     }
 
     private fun prepare(ch: Channel, forceHls: Boolean) {

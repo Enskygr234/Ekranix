@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
         b.search.doAfterTextChanged { applyFilter() }
         b.refresh.setOnClickListener { load(forceRefresh = true) }
         b.settings.setOnClickListener { showSourceDialog() }
+        Cast.setUpButton(this, b.castButton)
         b.addSource.setOnClickListener { showSourceDialog() }
 
         if (repo.hasSource) load(forceRefresh = false) else showEmpty(getString(R.string.empty_no_source), true)

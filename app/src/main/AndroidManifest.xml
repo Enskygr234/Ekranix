@@ -16,6 +16,10 @@
         android:theme="@style/Theme.Ekranix"
         android:usesCleartextTraffic="true">
 
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.ekranix.tv.CastOptionsProvider" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

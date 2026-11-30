@@ -13,6 +13,7 @@ Android telefon ve Android TV için sade, hızlı bir IPTV oynatıcı.
 - HLS, DASH, MPEG-TS ve progressive yayınlar (Media3 / ExoPlayer)
 - `#EXTVLCOPT:http-user-agent` ve `http-referrer` desteği
 - Android TV: kumandayla gezinme, TV ana ekranında banner
+- **Chromecast:** telefondan yayın ikonuna basıp kanalı TV'ye gönderme; TV'deyken kanal değiştirme
 - Oynatırken kumandada **yukarı/aşağı** veya **CH+/CH-** ile kanal değiştirme
 - Uzantısız adreslerde biçim tanınmazsa otomatik olarak HLS ile yeniden deneme
 
